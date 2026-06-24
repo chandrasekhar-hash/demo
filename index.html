@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sleek, modern ledger and register management system. Fully editable columns, automated calculations, real-time analytics, Excel/PDF export, print-ready registers, and secure local database storage.">
+  <title>Apex Ledger | Smart Register Management System</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- App Shell -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="wallet" class="logo-icon"></i>
+        </div>
+        <div class="brand-info">
+          <h1>Apex Ledger</h1>
+          <span>Smart Register</span>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="nav-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-register">
+          <i data-lucide="table-properties"></i>
+          <span>Register Table</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar" id="avatar-icon">G</div>
+          <div class="user-info">
+            <span class="user-name" id="user-role-label">Guest Mode</span>
+            <span class="user-status" id="user-status-sub">Read-Only</span>
+          </div>
+        </div>
+        <button class="btn btn-login-toggle" id="btn-auth-toggle">
+          <i data-lucide="log-in" id="auth-icon"></i>
+          <span id="auth-btn-text">Admin Login</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-search">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="search-input" placeholder="Search by name, remarks or S.L. No...">
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary theme-toggle-btn" id="theme-toggle" title="Toggle Theme">
+            <i data-lucide="moon" class="theme-icon"></i>
+          </button>
+          
+          <button class="btn btn-secondary" id="btn-backup-modal" title="Backup & Restore">
+            <i data-lucide="database"></i>
+            <span>Database</span>
+          </button>
+
+          <button class="btn btn-primary" id="btn-add-row" disabled>
+            <i data-lucide="plus"></i>
+            <span>Add Row</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Layout -->
+      <div class="content-body" id="dashboard-view">
+        
+        <!-- KPI Metrics Grid -->
+        <section class="kpi-grid" aria-label="Key Performance Indicators">
+          <div class="kpi-card gold">
+            <div class="kpi-icon-wrapper">
+              <i data-lucide="arrow-up-right"></i>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Total Collection</span>
+              <h2 class="kpi-value" id="kpi-total-collection">₹0.00</h2>
+              <span class="kpi-trend positive" id="kpi-trend-collection">From all time records</span>
+            </div>
+          </div>
+
+          <div class="kpi-card emerald">
+            <div class="kpi-icon-wrapper">
+              <i data-lucide="calendar"></i>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Monthly Collection</span>
+              <h2 class="kpi-value" id="kpi-monthly-collection">₹0.00</h2>
+              <span class="kpi-trend" id="kpi-current-month">Current Month</span>
+            </div>
+          </div>
+
+          <div class="kpi-card violet">
+            <div class="kpi-icon-wrapper">
+              <i data-lucide="clock"></i>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Daily Collection</span>
+              <h2 class="kpi-value" id="kpi-daily-collection">₹0.00</h2>
+              <span class="kpi-trend" id="kpi-today-date">Today</span>
+            </div>
+          </div>
+
+          <div class="kpi-card amber">
+            <div class="kpi-icon-wrapper">
+              <i data-lucide="alert-circle"></i>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Pending Balance</span>
+              <h2 class="kpi-value" id="kpi-pending-amount">₹0.00</h2>
+              <span class="kpi-trend negative" id="kpi-pending-count">0 unpaid records</span>
+            </div>
+          </div>
+
+          <div class="kpi-card blue">
+            <div class="kpi-icon-wrapper">
+              <i data-lucide="percent"></i>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Interest Earned</span>
+              <h2 class="kpi-value" id="kpi-interest-earned">₹0.00</h2>
+              <span class="kpi-trend positive">Calculated ledger interest</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filters and Controls Panel -->
+        <section class="controls-panel" aria-label="Ledger controls">
+          <div class="filters-group">
+            <div class="filter-item">
+              <label for="filter-status">Payment Status</label>
+              <select id="filter-status">
+                <option value="all">All Records</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filter-date-from">From Date</label>
+              <input type="date" id="filter-date-from">
+            </div>
+            <div class="filter-item">
+              <label for="filter-date-to">To Date</label>
+              <input type="date" id="filter-date-to">
+            </div>
+            <div class="filter-item btn-align">
+              <button class="btn btn-secondary" id="btn-clear-filters">
+                <i data-lucide="filter-x"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="actions-group">
+            <button class="btn btn-secondary" id="btn-export-excel">
+              <i data-lucide="file-spreadsheet"></i>
+              <span>Excel Export</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-export-pdf">
+              <i data-lucide="file-text"></i>
+              <span>PDF Report</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-print-register">
+              <i data-lucide="printer"></i>
+              <span>Print Format</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Register Table Container -->
+        <section class="table-card" aria-label="Ledger spreadsheet register">
+          <div class="table-header">
+            <h3>Transaction Ledger Register</h3>
+            <div class="table-actions">
+              <span class="status-indicator warning" id="edit-lock-indicator">
+                <i data-lucide="lock" class="size-4"></i>
+                Guest Mode (Read-Only) - Log in to edit
+              </span>
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="ledger-table" id="main-ledger-table">
+              <thead>
+                <tr>
+                  <th class="col-sl">S.L No</th>
+                  <th class="col-name">Name</th>
+                  <th class="col-date">Date</th>
+                  <th class="col-amount">Amount (₹)</th>
+                  <th class="col-interest">Interest (₹)</th>
+                  <th class="col-total">Total (₹)</th>
+                  <th class="col-status">Status</th>
+                  <th class="col-paid">Paid (₹)</th>
+                  <th class="col-balance">Balance (₹)</th>
+                  <th class="col-remarks">Remarks</th>
+                  <th class="col-actions"></th>
+                </tr>
+              </thead>
+              <tbody id="ledger-rows">
+                <!-- Dynamically filled by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Summary Section -->
+          <div class="table-summary-bar">
+            <div class="summary-col">
+              <span class="summary-lbl">Total Amount</span>
+              <span class="summary-val" id="summary-total-amount">₹0.00</span>
+            </div>
+            <div class="summary-col">
+              <span class="summary-lbl">Total Interest</span>
+              <span class="summary-val" id="summary-total-interest">₹0.00</span>
+            </div>
+            <div class="summary-col highlight">
+              <span class="summary-lbl">Grand Total</span>
+              <span class="summary-val" id="summary-grand-total">₹0.00</span>
+            </div>
+            <div class="summary-col">
+              <span class="summary-lbl">Total Paid</span>
+              <span class="summary-val" id="summary-total-paid">₹0.00</span>
+            </div>
+            <div class="summary-col warning">
+              <span class="summary-lbl">Grand Balance</span>
+              <span class="summary-val" id="summary-grand-balance">₹0.00</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Settings and Other Views (Placeholder tabs mapped for future proof and completeness) -->
+      <div class="content-body hidden" id="analytics-view">
+        <div class="analytics-container">
+          <h2>Collection & Balance Analytics</h2>
+          <p class="section-desc">Interactive visual overview of monthly ledger updates, interest rates, and payments status.</p>
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Monthly Cash Inflow</h3>
+              <div class="chart-placeholder" id="monthly-inflow-chart">
+                <!-- Fallback custom SVG graph filled by JS -->
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>Status Distribution</h3>
+              <div class="chart-placeholder" id="status-distribution-chart">
+                <!-- Custom CSS donut/pie chart -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-body hidden" id="settings-view">
+        <div class="settings-container">
+          <h2>Ledger Settings</h2>
+          <p class="section-desc">Configure your defaults, currency preferences, interest calculations, and system properties.</p>
+          <div class="settings-card">
+            <div class="settings-form">
+              <div class="form-group">
+                <label for="set-currency">Display Currency Symbol</label>
+                <input type="text" id="set-currency" value="₹" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="set-interest-rate">Default Monthly Interest % (optional auto-filler)</label>
+                <input type="number" id="set-interest-rate" value="2" step="0.1" class="form-input">
+              </div>
+              <div class="form-group checkbox-group">
+                <input type="checkbox" id="set-auto-sl" checked>
+                <label for="set-auto-sl">Auto-generate next Serial Number on new row creation</label>
+              </div>
+              <button class="btn btn-primary" id="btn-save-settings" disabled>Save Preferences</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+
+  </div>
+
+  <!-- --- MODALS --- -->
+
+  <!-- Admin Login Modal -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal-container">
+      <button class="modal-close" id="close-auth-modal">&times;</button>
+      <div class="modal-header-section">
+        <div class="modal-icon gold">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <h3 class="modal-title">Admin Authentication</h3>
+        <p class="modal-subtitle">Log in to unlock spreadsheet cell editing, adding transactions, and deletions.</p>
+      </div>
+      <form id="auth-form" class="modal-form">
+        <div class="form-group">
+          <label for="admin-password" class="form-label">Password</label>
+          <input type="password" id="admin-password" class="form-input" placeholder="Enter admin password (default: admin123)" required autocomplete="current-password">
+          <span class="password-hint">Hint: Use the password <code>admin123</code> to log in.</span>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-auth">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-auth">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Database & Backup Modal -->
+  <div class="modal-overlay" id="modal-backup">
+    <div class="modal-container">
+      <button class="modal-close" id="close-backup-modal">&times;</button>
+      <div class="modal-header-section">
+        <div class="modal-icon emerald">
+          <i data-lucide="database"></i>
+        </div>
+        <h3 class="modal-title">Ledger Database Center</h3>
+        <p class="modal-subtitle">Manage browser data backups, imports, exports, or restore system default transactions.</p>
+      </div>
+      <div class="modal-body-section">
+        <div class="backup-actions">
+          <div class="backup-action-card">
+            <h4>Export Database</h4>
+            <p>Download a file copy of your entire ledger table as a JSON document to your computer.</p>
+            <button class="btn btn-secondary w-full" id="btn-export-db">
+              <i data-lucide="download"></i>
+              <span>Download Backup</span>
+            </button>
+          </div>
+
+          <div class="backup-action-card">
+            <h4>Import Database</h4>
+            <p>Upload a previously exported JSON backup file. This will replace the active register data.</p>
+            <div class="upload-wrapper">
+              <label for="import-db-file" class="btn btn-secondary w-full btn-upload" id="label-upload">
+                <i data-lucide="upload"></i>
+                <span>Choose Backup File</span>
+              </label>
+              <input type="file" id="import-db-file" accept=".json" class="hidden-file-input">
+            </div>
+            <span class="file-name-label" id="file-name-label">No file selected</span>
+          </div>
+        </div>
+
+        <div class="danger-zone">
+          <h4>Danger Zone</h4>
+          <p>Reset the entire database to original demonstration samples. All current rows will be lost.</p>
+          <button class="btn btn-danger" id="btn-reset-db" disabled>
+            <i data-lucide="refresh-cw"></i>
+            <span>Reset Database to Defaults</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Excel/PDF Libraries -->
+  <!-- SheetJS for Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- html2pdf.js for PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- App Core JS -->
+  <script src="app.js" defer></script>
+</body>
+</html>
